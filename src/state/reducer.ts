@@ -25,7 +25,7 @@ const CATEGORY_PALETTE = [
   '#D2691E',
 ]
 
-function getNextColor(categories: Category[]): string {
+export function getNextColor(categories: Category[]): string {
   const used = new Set(categories.map((c) => c.color))
   for (const color of CATEGORY_PALETTE) {
     if (!used.has(color)) return color

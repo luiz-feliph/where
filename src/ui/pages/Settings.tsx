@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useApp } from '../../state/context'
 import { parseBRLToReais } from '../../domain/formatting'
 import { validateSettings } from '../../domain/validation'
+import { importFromFile, type ImportResult } from '../../import'
 
 export function SettingsPage() {
   const { state, dispatch } = useApp()
@@ -10,6 +11,8 @@ export function SettingsPage() {
   const [hoursPerWorkday, setHoursPerWorkday] = useState(state.settings ? String(state.settings.hoursPerWorkday) : '17')
   const [errors, setErrors] = useState<string[]>([])
   const [saved, setSaved] = useState(false)
+  const [importResult, setImportResult] = useState<ImportResult | null>(null)
+  const [importing, setImporting] = useState(false)
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -27,6 +30,35 @@ export function SettingsPage() {
     setErrors([])
     dispatch({ type: 'SET_SETTINGS', payload: settings })
     setSaved(true)
+  }
+
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setErrors([])
+    setSaved(false)
+    setImportResult(null)
+    setImporting(true)
+    try {
+      const result = await importFromFile(file, state)
+      if (result.errors.length > 0) {
+        setErrors(result.errors)
+        setImportResult(null)
+        return
+      }
+      for (const category of result.categories) {
+        dispatch({ type: 'ADD_CATEGORY', payload: category })
+      }
+      for (const entry of result.entries) {
+        dispatch({ type: 'ADD_ENTRY', payload: entry })
+      }
+      setImportResult(result)
+    } catch {
+      setErrors(['Could not read the file. Make sure it is a valid .xlsx or .csv.'])
+    } finally {
+      setImporting(false)
+      ;(e.target as HTMLInputElement).value = ''
+    }
   }
 
   return (
@@ -51,18 +83,36 @@ export function SettingsPage() {
           </ul>
         )}
         {saved && <p role="status" className="saved">Saved</p>}
-        <button type="submit" className="btn primary">Save</button>
+        <button type="button" className="btn primary">Save</button>
       </form>
-      <button
-        type="button"
-        className="btn export"
-        onClick={async () => {
-          const { downloadExport } = await import('../../export/exportXlsx')
-          await downloadExport(state)
-        }}
-      >
-        Export spreadsheet (.xlsx)
-      </button>
+      <h3>Import / Export</h3>
+      <div className="import-export">
+        <label>
+          Import spreadsheet (.xlsx or .csv)
+          <input
+            type="file"
+            accept=".xlsx,.csv"
+            disabled={importing}
+            onChange={handleFileChange}
+          />
+        </label>
+        {importing && <p className="saved">Importing…</p>}
+        {importResult && (
+          <p role="status" className="saved">
+            Imported {importResult.entries.length} entry(ies) and {importResult.categories.length} category(ies).
+          </p>
+        )}
+        <button
+          type="button"
+          className="btn export"
+          onClick={async () => {
+            const { downloadExport } = await import('../../export/exportXlsx')
+            await downloadExport(state)
+          }}
+        >
+          Export spreadsheet (.xlsx)
+        </button>
+      </div>
     </section>
   )
 }

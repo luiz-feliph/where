@@ -19,6 +19,7 @@ actually costs.
 - Category CRUD: create, rename, recolor and delete (with reassignment when in use).
 - Settings always editable; conversions are recomputed live.
 - Export to `.xlsx` with one sheet per month (no charts, no per-category totals).
+- Import from `.xlsx` or `.csv` using the same layout as the export, to move data between devices.
 - PWA: installable, offline-capable, dark theme with the `#F1C40F` accent.
 
 ## Getting started
@@ -66,6 +67,14 @@ works offline.
 Open **Settings → Export spreadsheet (.xlsx)**. You get an `.xlsx` with one sheet per
 month that has data (e.g. `2026-01 January`), columns `Date, Description, Category,
 Price, Transaction Type, Hours, Workdays`, and prices as numeric BRL cells.
+
+## Importing
+
+Open **Settings → Import spreadsheet (.xlsx or .csv)** and pick a file exported from
+another device (same column layout). Entries are added to your current data and any
+category referenced that does not exist locally is created automatically. Rows with
+invalid dates, missing description/category, non-positive price or unknown transaction
+type are skipped and reported as errors; nothing is imported when errors occur.
 
 ## Testing
 
