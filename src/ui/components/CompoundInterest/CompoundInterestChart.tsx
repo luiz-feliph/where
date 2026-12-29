@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { formatBRLPtBR, formatCompactBRLPtBR } from '../../../domain/compoundFormatting'
 
 export interface ChartPoint {
@@ -36,8 +36,8 @@ export function CompoundInterestChart({
   xAxisLabel: string
 }) {
   const [active, setActive] = useState<number | null>(null)
-
-  if (points.length === 0) return null
+  const containerRef = useRef<HTMLDivElement>(null)
+  const tooltipRef = useRef<HTMLDivElement>(null)
 
   const maxValue = niceMax(Math.max(...points.map((point) => point.total), 0))
   const xAt = (index: number) =>
@@ -61,65 +61,113 @@ export function CompoundInterestChart({
   }
 
   const activePoint = active !== null ? points[active] : null
+  const activeX = active !== null ? xAt(active) : 0
+  const activeY = activePoint ? yAt(activePoint.total) : 0
   const totalPath = linePath(points, (point) => point.total, xAt, yAt)
   const interestPath = linePath(points, (point) => point.interest, xAt, yAt)
   const areaPath = `${totalPath} L ${xAt(points.length - 1).toFixed(2)} ${yAt(0).toFixed(2)} L ${xAt(0).toFixed(2)} ${yAt(0).toFixed(2)} Z`
 
+  useLayoutEffect(() => {
+    if (active === null || !activePoint) return
+    const container = containerRef.current
+    const tooltip = tooltipRef.current
+    if (!container || !tooltip) return
+    const containerWidth = container.clientWidth
+    const containerHeight = container.clientHeight
+    if (containerWidth === 0 || containerHeight === 0) {
+      tooltip.style.left = '0px'
+      tooltip.style.top = '0px'
+      tooltip.style.visibility = 'visible'
+      return
+    }
+    const tooltipWidth = tooltip.offsetWidth
+    const tooltipHeight = tooltip.offsetHeight
+    const gap = 12
+    const edge = 8
+    const xPx = (activeX / WIDTH) * containerWidth
+    const yPx = (activeY / HEIGHT) * containerHeight
+    let left = xPx + gap
+    if (left + tooltipWidth > containerWidth - edge) {
+      left = xPx - gap - tooltipWidth
+    }
+    left = Math.min(containerWidth - edge - tooltipWidth, Math.max(edge, left))
+    let top = yPx - tooltipHeight / 2
+    top = Math.min(containerHeight - edge - tooltipHeight, Math.max(edge, top))
+    tooltip.style.left = `${left}px`
+    tooltip.style.top = `${top}px`
+    tooltip.style.visibility = 'visible'
+  }, [active, activePoint, activeX, activeY])
+
+  if (points.length === 0) return null
+
   return (
     <figure className="compound-chart">
-      <svg
-        className="chart-svg"
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        role="img"
-        aria-label="Evolution of total value and accrued interest"
-        onPointerMove={handlePointer}
-        onPointerDown={handlePointer}
-        onPointerLeave={() => setActive(null)}
-      >
-        {yTicks.map((tick) => (
-          <g key={tick}>
-            <line
-              x1={MARGIN.left}
-              x2={WIDTH - MARGIN.right}
-              y1={yAt(tick)}
-              y2={yAt(tick)}
-              className="chart-grid"
-            />
-            <text x={MARGIN.left - 8} y={yAt(tick) + 4} textAnchor="end" className="chart-axis-text">
-              {formatCompactBRLPtBR(tick)}
+      <div className="chart-container" ref={containerRef}>
+        <svg
+          className="chart-svg"
+          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+          role="img"
+          aria-label="Evolution of total value and accrued interest"
+          onPointerMove={handlePointer}
+          onPointerDown={handlePointer}
+          onPointerLeave={() => setActive(null)}
+        >
+          {yTicks.map((tick) => (
+            <g key={tick}>
+              <line
+                x1={MARGIN.left}
+                x2={WIDTH - MARGIN.right}
+                y1={yAt(tick)}
+                y2={yAt(tick)}
+                className="chart-grid"
+              />
+              <text x={MARGIN.left - 8} y={yAt(tick) + 4} textAnchor="end" className="chart-axis-text">
+                {formatCompactBRLPtBR(tick)}
+              </text>
+            </g>
+          ))}
+
+          {[...tickIndexes].sort((a, b) => a - b).map((index) => (
+            <text key={index} x={xAt(index)} y={HEIGHT - 20} textAnchor="middle" className="chart-axis-text">
+              {points[index].shortLabel}
             </text>
-          </g>
-        ))}
+          ))}
 
-        {[...tickIndexes].sort((a, b) => a - b).map((index) => (
-          <text key={index} x={xAt(index)} y={HEIGHT - 20} textAnchor="middle" className="chart-axis-text">
-            {points[index].shortLabel}
+          <text x={MARGIN.left + PLOT_WIDTH / 2} y={HEIGHT - 4} textAnchor="middle" className="chart-axis-label">
+            {xAxisLabel}
           </text>
-        ))}
 
-        <text x={MARGIN.left + PLOT_WIDTH / 2} y={HEIGHT - 4} textAnchor="middle" className="chart-axis-label">
-          {xAxisLabel}
-        </text>
+          <path d={areaPath} className="chart-area" />
+          <path d={totalPath} className="chart-line chart-line-total" />
+          <path d={interestPath} className="chart-line chart-line-interest" />
 
-        <path d={areaPath} className="chart-area" />
-        <path d={totalPath} className="chart-line chart-line-total" />
-        <path d={interestPath} className="chart-line chart-line-interest" />
+          {active !== null && activePoint && (
+            <g pointerEvents="none">
+              <line
+                x1={activeX}
+                x2={activeX}
+                y1={MARGIN.top}
+                y2={MARGIN.top + PLOT_HEIGHT}
+                className="chart-crosshair"
+              />
+              <circle cx={activeX} cy={yAt(activePoint.total)} r={4} className="chart-dot chart-dot-total" />
+              <circle cx={activeX} cy={yAt(activePoint.interest)} r={4} className="chart-dot chart-dot-interest" />
+            </g>
+          )}
+        </svg>
 
         {active !== null && activePoint && (
-          <g pointerEvents="none">
-            <line
-              x1={xAt(active)}
-              x2={xAt(active)}
-              y1={MARGIN.top}
-              y2={MARGIN.top + PLOT_HEIGHT}
-              className="chart-crosshair"
-            />
-            <circle cx={xAt(active)} cy={yAt(activePoint.total)} r={4} className="chart-dot chart-dot-total" />
-            <circle cx={xAt(active)} cy={yAt(activePoint.interest)} r={4} className="chart-dot chart-dot-interest" />
-            <ChartTooltip point={activePoint} x={xAt(active)} y={yAt(activePoint.total)} />
-          </g>
+          <div
+            ref={tooltipRef}
+            className="chart-tooltip"
+            style={{ left: 0, top: 0, visibility: 'hidden' }}
+          >
+            <div className="chart-tooltip-title">{activePoint.label}</div>
+            <div className="chart-tooltip-row">Total: {formatBRLPtBR(activePoint.total)}</div>
+            <div className="chart-tooltip-row">Interest: {formatBRLPtBR(activePoint.interest)}</div>
+          </div>
         )}
-      </svg>
+      </div>
       <figcaption className="legend">
         <span className="legend-item">
           <span className="swatch" style={{ background: 'var(--accent)' }} aria-hidden="true" />
@@ -131,27 +179,5 @@ export function CompoundInterestChart({
         </span>
       </figcaption>
     </figure>
-  )
-}
-
-function ChartTooltip({ point, x, y }: { point: ChartPoint; x: number; y: number }) {
-  const boxWidth = 210
-  const boxHeight = 68
-  const boxX = x + 12 + boxWidth > WIDTH ? x - 12 - boxWidth : x + 12
-  const boxY = Math.max(MARGIN.top, Math.min(y - boxHeight / 2, HEIGHT - MARGIN.bottom - boxHeight))
-
-  return (
-    <g>
-      <rect x={boxX} y={boxY} width={boxWidth} height={boxHeight} rx={6} className="chart-tooltip-bg" />
-      <text x={boxX + 10} y={boxY + 18} className="chart-tooltip-title">
-        {point.label}
-      </text>
-      <text x={boxX + 10} y={boxY + 38} className="chart-tooltip-text">
-        Total: {formatBRLPtBR(point.total)}
-      </text>
-      <text x={boxX + 10} y={boxY + 55} className="chart-tooltip-text">
-        Interest: {formatBRLPtBR(point.interest)}
-      </text>
-    </g>
   )
 }

@@ -609,6 +609,10 @@ tbody tr:last-child td {
   min-width: 0;
 }
 
+.chart-container {
+  position: relative;
+}
+
 .chart-svg {
   display: block;
   width: 100%;
@@ -666,21 +670,36 @@ tbody tr:last-child td {
   fill: var(--positive);
 }
 
-.chart-tooltip-bg {
-  fill: var(--surface-2);
-  stroke: var(--border);
-  stroke-width: 1;
+.chart-tooltip {
+  position: absolute;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+  max-width: calc(100% - 16px);
+  color: var(--text);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  z-index: 2;
 }
 
 .chart-tooltip-title {
-  fill: var(--text);
-  font-size: 12px;
   font-weight: 600;
+  margin-bottom: 0.15rem;
 }
 
-.chart-tooltip-text {
-  fill: var(--text);
-  font-size: 11px;
+.chart-tooltip-row {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .chart-tooltip {
+    font-size: 0.95rem;
+    padding: 0.7rem 0.85rem;
+  }
 }
 
 .compound-interest label.compound-toggle {
