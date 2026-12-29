@@ -3,6 +3,7 @@ import { AppProvider, useApp } from './state/context'
 import { Onboarding } from './ui/pages/Onboarding'
 import { SettingsPage } from './ui/pages/Settings'
 import { Categories } from './ui/pages/Categories'
+import { CompoundInterestPage } from './ui/pages/CompoundInterest'
 import { TopBar } from './ui/components/TopBar/TopBar'
 import { EntryTable } from './ui/components/EntryTable/EntryTable'
 import { EntryForm } from './ui/components/EntryForm/EntryForm'
@@ -10,7 +11,7 @@ import { Dashboard } from './ui/components/Dashboard/Dashboard'
 import { filterEntriesByMonth, sortEntriesByDate } from './domain/month'
 import type { Entry } from './domain/types'
 
-type Page = 'dashboard' | 'categories' | 'settings'
+type Page = 'dashboard' | 'categories' | 'compound' | 'settings'
 
 function AppShell() {
   const { state, dispatch, storageWarning } = useApp()
@@ -71,6 +72,8 @@ function AppShell() {
           <SettingsPage />
         ) : page === 'categories' ? (
           <Categories />
+        ) : page === 'compound' ? (
+          <CompoundInterestPage />
         ) : (
           <>
             <section className="entries">

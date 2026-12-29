@@ -19,8 +19,8 @@ export function TopBar({
   month: number
   onYearChange: (year: number) => void
   onMonthChange: (month: number) => void
-  currentPage: 'dashboard' | 'categories' | 'settings'
-  onNavigate: (page: 'dashboard' | 'categories' | 'settings') => void
+  currentPage: 'dashboard' | 'categories' | 'compound' | 'settings'
+  onNavigate: (page: 'dashboard' | 'categories' | 'compound' | 'settings') => void
 }) {
   const { state, dispatch } = useApp()
   const [years] = useState(() => {
@@ -63,6 +63,9 @@ export function TopBar({
           </button>
           <button type="button" className={currentPage === 'categories' ? 'active' : ''} onClick={() => onNavigate('categories')}>
             Categories
+          </button>
+          <button type="button" className={currentPage === 'compound' ? 'active' : ''} onClick={() => onNavigate('compound')}>
+            Compound Interest
           </button>
           <button type="button" className={currentPage === 'settings' ? 'active' : ''} onClick={() => onNavigate('settings')}>
             Settings

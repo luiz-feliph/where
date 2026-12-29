@@ -80,9 +80,11 @@ h3 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 1rem 0.5rem;
   justify-content: center;
-  margin: .5rem 0;
+  margin: .75rem 0;
+  max-width: 100%;
+  min-width: 0;
 }
 
 select,
@@ -152,9 +154,20 @@ button:focus-visible {
 .nav {
   display: flex;
   gap: 0.25rem;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.nav::-webkit-scrollbar {
+  display: none;
 }
 
 .nav button {
+  flex: 0 0 auto;
+  white-space: nowrap;
   background: transparent;
   border: 1px solid transparent;
   color: var(--text-muted);
@@ -484,4 +497,217 @@ tbody tr:last-child td {
 .settings-page,
 .categories-page {
   max-width: 560px;
+}
+
+.compound-interest {
+  min-width: 0;
+}
+
+.compound-form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+  min-width: 0;
+}
+
+.compound-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+}
+
+.compound-grid > * {
+  min-width: 0;
+}
+
+.compound-interest label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.compound-interest input,
+.compound-interest select {
+  width: 100%;
+  min-width: 0;
+}
+
+.compound-input-group {
+  display: flex;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.compound-input-group input {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+
+.compound-input-group select {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.compound-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.compound-results {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+  min-width: 0;
+}
+
+.compound-view-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.compound-view-header h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.segmented button {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+}
+
+.segmented button + button {
+  border-left: 1px solid var(--border);
+}
+
+.segmented button.active {
+  background: var(--accent);
+  color: #1a1a1a;
+  font-weight: 600;
+}
+
+.compound-chart {
+  margin: 0;
+  min-width: 0;
+}
+
+.chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+}
+
+.chart-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.chart-axis-text,
+.chart-axis-label {
+  fill: var(--text-muted);
+  font-size: 11px;
+}
+
+.chart-area {
+  fill: var(--accent);
+  opacity: 0.12;
+}
+
+.chart-line {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart-line-total {
+  stroke: var(--accent);
+}
+
+.chart-line-interest {
+  stroke: var(--positive);
+}
+
+.chart-crosshair {
+  stroke: var(--text-muted);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+
+.chart-dot {
+  stroke: var(--bg);
+  stroke-width: 1.5;
+}
+
+.chart-dot-total {
+  fill: var(--accent);
+}
+
+.chart-dot-interest {
+  fill: var(--positive);
+}
+
+.chart-tooltip-bg {
+  fill: var(--surface-2);
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.chart-tooltip-title {
+  fill: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.chart-tooltip-text {
+  fill: var(--text);
+  font-size: 11px;
+}
+
+.compound-interest label.compound-toggle {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.compound-interest label.compound-toggle input {
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.compound-net {
+  margin-bottom: 0;
+}
+
+.compound-table {
+  min-width: 640px;
+}
+
+@media (min-width: 640px) {
+  .compound-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
